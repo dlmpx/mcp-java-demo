@@ -1,0 +1,8 @@
+{
+  "type": "call",
+  "method": "identify",
+  "params": {
+    "client_name": "mcp-java-demo-client",
+    "version": "0.1.0"
+  }
+}

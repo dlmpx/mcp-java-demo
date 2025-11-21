@@ -1,0 +1,6 @@
+{
+  "type": "response",
+  "result": {
+    "tools": ["echo", "calculator"]
+  }
+}
