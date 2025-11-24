@@ -1,6 +1,15 @@
 package cn.dlmpx.mcp.client.ws;
 
-import cn.dlmpx.mcp.protocol.*;
+import cn.dlmpx.mcp.protocol.message.McpMessage;
+import cn.dlmpx.mcp.protocol.message.common.McpError;
+import cn.dlmpx.mcp.protocol.message.common.McpRequest;
+import cn.dlmpx.mcp.protocol.message.common.McpResponse;
+import cn.dlmpx.mcp.protocol.message.enums.McpMethod;
+import cn.dlmpx.mcp.protocol.message.enums.MessageType;
+import cn.dlmpx.mcp.protocol.tool.message.McpToolCall;
+import cn.dlmpx.mcp.protocol.tool.message.McpToolResult;
+import cn.dlmpx.mcp.protocol.util.JsonUtil;
+import cn.dlmpx.mcp.protocol.util.MessageFactory;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,7 +72,8 @@ public class MCPClientWebSocket extends TextWebSocketHandler {
 
     private void callEchoTool() throws Exception {
         McpToolCall mcpToolCall = new McpToolCall();
-        mcpToolCall.setTool("echo");
+//        mcpToolCall.setTool("echo");
+        mcpToolCall.setTool("sadasdasda");
         var arguments = new HashMap<String, String>();
         arguments.put("text", "这是一个参数");
         mcpToolCall.setArguments(arguments);
@@ -77,29 +87,38 @@ public class MCPClientWebSocket extends TextWebSocketHandler {
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         log.info("<<< Received: {}", message.getPayload());
 
-        McpResponse msg = JsonUtil.fromJson(message.getPayload(), McpResponse.class);
+        McpMessage msg = JsonUtil.fromJson(message.getPayload(), McpMessage.class);
 
+        if (msg.getType().equals(MessageType.RESPONSE)) {
+            McpResponse rep = JsonUtil.fromJson(message.getPayload(), McpResponse.class);
+            switch (rep.getMethod()) {
 
-        switch (msg.getMethod()) {
+                case IDENTIFY -> {
+                    log.info("Server accepted identify. Now requesting tool list…");
+                    listTools();
+                }
 
-            case IDENTIFY -> {
-                log.info("Server accepted identify. Now requesting tool list…");
-                listTools();
+                case LIST_TOOLS -> {
+                    log.info("Tools received: {}", rep.getResult());
+                    callEchoTool();
+                }
+
+                case CALL_TOOL -> {
+                    var mcpToolResult = JsonUtil.fromJson(JsonUtil.toJson(rep.getResult()), McpToolResult.class);
+                    var tool = mcpToolResult.getTool();
+                    var result = mcpToolResult.getResult();
+                    log.info("Tool [{}] result received: {}", tool, result);
+                }
+
+                default -> log.warn("Unhandled message method: [{}] result: [{}]", rep.getMethod(), rep.getResult());
             }
-
-            case LIST_TOOLS -> {
-                log.info("Tools received: {}", msg.getResult());
-                callEchoTool();
-            }
-
-            case CALL_TOOL -> {
-                var mcpToolResult = JsonUtil.fromJson(JsonUtil.toJson(msg.getResult()), McpToolResult.class);
-                var tool = mcpToolResult.getTool();
-                var result = mcpToolResult.getResult();
-                log.info("Tool [{}] result received: {}", tool,result);
-            }
-
-            default -> log.warn("Unhandled message type: {}", msg.getType());
+        } else if (msg.getType().equals(MessageType.ERROR)) {
+            McpError err = JsonUtil.fromJson(message.getPayload(), McpError.class);
+            log.warn("[{}] code: [{}] message: [{}] data: [{}]", err.getType(), err.getCode(), err.getMessage(), err.getData());
+        } else if (msg.getType().equals(MessageType.CALL)) {
+            log.warn("[{}] 不处理", msg.getType());
+        } else {
+            log.warn("Unhandled message type: [{}]", msg.getType());
         }
     }
 
