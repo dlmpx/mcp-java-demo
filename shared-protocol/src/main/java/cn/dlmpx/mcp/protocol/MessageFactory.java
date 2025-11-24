@@ -9,7 +9,7 @@ import java.util.UUID;
  */
 public class MessageFactory {
 
-    public static McpRequest newRequest(String method, Object params) {
+    public static McpRequest newRequest(McpMethod method, Object params) {
         McpRequest req = new McpRequest();
         req.setId(UUID.randomUUID().toString());
         req.setMethod(method);
@@ -17,9 +17,18 @@ public class MessageFactory {
         return req;
     }
 
-    public static McpResponse newResponse(String id, Object result) {
+    public static McpResponse newResponse(String id,McpMethod method, Object result) {
         McpResponse resp = new McpResponse();
         resp.setId(id);
+        resp.setMethod(method);
+        resp.setResult(result);
+        return resp;
+    }
+
+    public static McpResponse newResponse(McpRequest req, Object result) {
+        McpResponse resp = new McpResponse();
+        resp.setId(req.getId());
+        resp.setMethod(req.getMethod());
         resp.setResult(result);
         return resp;
     }

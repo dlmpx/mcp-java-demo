@@ -24,7 +24,7 @@ public class JsonUtil {
         try {
             return MAPPER.readValue(json, clazz);
         } catch (Exception e) {
-            throw new RuntimeException("JSON反序列化失败", e);
+            throw  new RuntimeException("JSON反序列化失败", e);
         }
     }
 }

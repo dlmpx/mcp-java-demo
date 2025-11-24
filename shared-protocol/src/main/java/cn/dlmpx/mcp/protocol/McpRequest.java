@@ -12,13 +12,6 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class McpRequest extends McpMessage {
 
-    /** 调用的方法，比如：
-     *  identify
-     *  list_tools
-     *  call_tool
-     */
-    private String method;
-
     /**
      * 请求参数（通用 Map）
      */
