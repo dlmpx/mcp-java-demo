@@ -3,7 +3,6 @@ package cn.dlmpx.mcp.server.handler;
 import cn.dlmpx.mcp.protocol.*;
 import cn.dlmpx.mcp.server.model.ListToolsResult;
 import cn.dlmpx.mcp.server.tool.ToolRegistry;
-import cn.dlmpx.mcp.protocol.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -24,7 +23,7 @@ public class MessageDispatcher {
      * 接受原始 JSON 文本，反序列化后进行处理
      */
     public String dispatch(String rawJson) {
-        McpMessage base = JsonUtil.fromJson(rawJson, McpMessage.class);
+        McpRequest base = JsonUtil.fromJson(rawJson, McpRequest.class);
 
         return switch (base.getType()) {
             case CALL -> handleCall(rawJson, base.getId());
@@ -39,19 +38,19 @@ public class MessageDispatcher {
 
         return switch (request.getMethod()) {
 
-            case "identify" -> {
-                var resp = MessageFactory.newResponse(id,
+            case IDENTIFY -> {
+                var resp = MessageFactory.newResponse(request,
                         "mcp-java-server");
                 yield JsonUtil.toJson(resp);
             }
 
-            case "list_tools" -> {
-                var resp = MessageFactory.newResponse(id,
+            case LIST_TOOLS -> {
+                var resp = MessageFactory.newResponse(request,
                         new ListToolsResult(toolRegistry.listTools()));
                 yield JsonUtil.toJson(resp);
             }
 
-            case "call_tool" -> {
+            case CALL_TOOL -> {
                 // 参数转为 McpToolCall
                 McpToolCall call = JsonUtil.fromJson(
                         JsonUtil.toJson(request.getParams()),
@@ -67,7 +66,7 @@ public class MessageDispatcher {
 
                 Object result = tool.execute(call.getArguments());
 
-                var resp = MessageFactory.newResponse(id,
+                var resp = MessageFactory.newResponse(request,
                         new McpToolResult(call.getTool(), result));
 
                 yield JsonUtil.toJson(resp);

@@ -4,6 +4,7 @@ import cn.dlmpx.mcp.protocol.*;
 import cn.dlmpx.mcp.server.handler.MessageDispatcher;
 import cn.dlmpx.mcp.protocol.JsonUtil;
 import cn.dlmpx.mcp.protocol.McpMessage;
+import jakarta.websocket.OnOpen;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,8 +32,6 @@ public class McpWebSocketHandler implements WebSocketHandler {
         try {
             String raw = message.getPayload().toString();
             log.info("[WS] 收到消息: {}", raw);
-
-            McpMessage msg = JsonUtil.fromJson(raw, McpMessage.class);
 
             String responseJson = dispatcher.dispatch(raw);
 
