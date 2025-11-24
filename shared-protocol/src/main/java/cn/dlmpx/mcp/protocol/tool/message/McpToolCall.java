@@ -1,4 +1,4 @@
-package cn.dlmpx.mcp.protocol;
+package cn.dlmpx.mcp.protocol.tool.message;
 
 import lombok.Data;
 

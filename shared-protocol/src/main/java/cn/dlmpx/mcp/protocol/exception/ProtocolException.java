@@ -1,4 +1,4 @@
-package cn.dlmpx.mcp.protocol;
+package cn.dlmpx.mcp.protocol.exception;
 
 public class ProtocolException extends RuntimeException {
     public ProtocolException(String message) {

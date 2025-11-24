@@ -1,6 +1,7 @@
-package cn.dlmpx.mcp.protocol;
+package cn.dlmpx.mcp.protocol.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
@@ -22,6 +23,7 @@ public class JsonUtil {
 
     public static <T> T fromJson(String json, Class<T> clazz) {
         try {
+            MAPPER.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             return MAPPER.readValue(json, clazz);
         } catch (Exception e) {
             throw  new RuntimeException("JSON反序列化失败", e);

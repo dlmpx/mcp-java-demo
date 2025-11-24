@@ -1,5 +1,8 @@
-package cn.dlmpx.mcp.protocol;
+package cn.dlmpx.mcp.protocol.message;
 
+import cn.dlmpx.mcp.protocol.message.enums.McpMethod;
+import cn.dlmpx.mcp.protocol.message.enums.MessageType;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 
 /**
@@ -8,6 +11,7 @@ import lombok.Data;
  * @date 2025/11/21 15:04
  */
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class McpMessage {
     private String id;            // 消息唯一 ID
     private MessageType type;     // CALL / RESPONSE / ERROR

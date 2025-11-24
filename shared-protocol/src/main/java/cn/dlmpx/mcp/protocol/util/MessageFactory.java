@@ -1,4 +1,9 @@
-package cn.dlmpx.mcp.protocol;
+package cn.dlmpx.mcp.protocol.util;
+
+import cn.dlmpx.mcp.protocol.message.enums.McpMethod;
+import cn.dlmpx.mcp.protocol.message.common.McpError;
+import cn.dlmpx.mcp.protocol.message.common.McpRequest;
+import cn.dlmpx.mcp.protocol.message.common.McpResponse;
 
 import java.util.UUID;
 
@@ -17,7 +22,7 @@ public class MessageFactory {
         return req;
     }
 
-    public static McpResponse newResponse(String id,McpMethod method, Object result) {
+    public static McpResponse newResponse(String id, McpMethod method, Object result) {
         McpResponse resp = new McpResponse();
         resp.setId(id);
         resp.setMethod(method);

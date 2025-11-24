@@ -1,4 +1,4 @@
-package cn.dlmpx.mcp.protocol;
+package cn.dlmpx.mcp.protocol.message.enums;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 

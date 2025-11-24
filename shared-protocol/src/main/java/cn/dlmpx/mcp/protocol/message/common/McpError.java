@@ -1,5 +1,7 @@
-package cn.dlmpx.mcp.protocol;
+package cn.dlmpx.mcp.protocol.message.common;
 
+import cn.dlmpx.mcp.protocol.message.enums.MessageType;
+import cn.dlmpx.mcp.protocol.message.McpMessage;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
